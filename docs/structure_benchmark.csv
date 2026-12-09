@@ -1,0 +1,4 @@
+structure,storage,median_read_ms,f1_score
+A) Normalized tables (JOIN),3280 kB,34.0,0.6241
+B) Flat table,1536 kB,29.3,0.6241
+C) JSONB documents,5128 kB,44.5,0.6241
