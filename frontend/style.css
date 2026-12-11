@@ -1,0 +1,215 @@
+/* ---------- Base ---------- */
+body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f5f6f8;
+    color: #1f2933;
+}
+
+header {
+    padding: 24px 40px 8px;
+}
+
+header h1 {
+    margin: 0 0 4px;
+}
+
+header p,
+.note {
+    color: #616e7c;
+    font-weight: normal;
+}
+
+main {
+    padding: 0 40px 40px;
+}
+
+/* ---------- Tabs ---------- */
+nav {
+    display: flex;
+    gap: 4px;
+    padding: 0 40px;
+    border-bottom: 1px solid #d9dde3;
+}
+
+.tab {
+    border: none;
+    background: none;
+    padding: 12px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    color: #52606d;
+    border-bottom: 3px solid transparent;
+}
+
+.tab.active {
+    color: #1d4ed8;
+    border-bottom-color: #1d4ed8;
+}
+
+.panel {
+    display: none;
+    padding-top: 16px;
+}
+
+.panel.active {
+    display: block;
+}
+
+/* ---------- Metric cards ---------- */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.card {
+    background: white;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.card .label {
+    color: #616e7c;
+    font-size: 14px;
+}
+
+.card .value {
+    font-size: 28px;
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+/* ---------- Tables ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+th,
+td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e4e7eb;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th {
+    background: #eef1f5;
+}
+
+/* ---------- Layout ---------- */
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 32px;
+}
+
+/* ---------- Bar chart ---------- */
+.chart .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0;
+}
+
+.chart .name {
+    width: 80px;
+    flex-shrink: 0;
+    font-weight: 600;
+}
+
+.chart .bar {
+    height: 28px;
+    background: #3b82f6;
+    border-radius: 4px;
+}
+
+/* ---------- Forms ---------- */
+label {
+    display: block;
+    font-size: 14px;
+    color: #52606d;
+}
+
+select,
+input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 4px;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    background: white;
+}
+
+button[type="submit"] {
+    padding: 10px 18px;
+    font-size: 15px;
+    border: none;
+    border-radius: 6px;
+    background: #1d4ed8;
+    color: white;
+    cursor: pointer;
+}
+
+.inline-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 500px;
+}
+
+.inline-form label {
+    white-space: nowrap;
+}
+
+.inline-form input {
+    margin-top: 0;
+}
+
+.grid-form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 24px;
+}
+
+.grid-form .wide {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+/* ---------- Messages ---------- */
+.result {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 8px;
+    display: none;
+}
+
+.result.show {
+    display: block;
+}
+
+.result.HIGH {
+    background: #fde8e8;
+}
+
+.result.MEDIUM {
+    background: #fdf3d7;
+}
+
+.result.LOW {
+    background: #e3f5e9;
+}
+
+.error {
+    color: #c81e1e;
+}

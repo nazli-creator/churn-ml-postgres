@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Churn Prediction</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <header>
+        <h1>Customer Churn Prediction</h1>
+        <p>Data is read from PostgreSQL, scored by a scikit-learn model, and the predictions are stored back in
+            PostgreSQL.</p>
+    </header>
+
+    <nav>
+        <button class="tab active" data-tab="performance">Model performance</button>
+        <button class="tab" data-tab="predictions">Predictions</button>
+        <button class="tab" data-tab="lookup">Customer lookup</button>
+        <button class="tab" data-tab="new">Score a new customer</button>
+    </nav>
+
+    <main>
+        <!-- Tab 1: model metrics -->
+        <section id="performance" class="panel active">
+            <h2 id="best-model-title">Best model</h2>
+            <div id="metric-cards" class="cards"></div>
+            <h3>All training runs <span class="note">(table model_runs)</span></h3>
+            <table id="runs-table"></table>
+        </section>
+
+        <!-- Tab 2: predictions -->
+        <section id="predictions" class="panel">
+            <div class="two-columns">
+                <div>
+                    <h3>Customers per risk level</h3>
+                    <div id="risk-chart" class="chart"></div>
+                </div>
+                <div>
+                    <label for="risk-select">Show customers with risk level</label>
+                    <select id="risk-select">
+                        <option>HIGH</option>
+                        <option>MEDIUM</option>
+                        <option>LOW</option>
+                    </select>
+                    <table id="predictions-table"></table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: customer lookup -->
+        <section id="lookup" class="panel">
+            <form id="lookup-form" class="inline-form">
+                <label for="customer-id">Customer ID</label>
+                <input id="customer-id" value="7590-VHVEG">
+                <button type="submit">Search</button>
+            </form>
+            <p id="lookup-error" class="error"></p>
+            <div class="two-columns">
+                <div>
+                    <h3>Customer data</h3>
+                    <table id="customer-table"></table>
+                </div>
+                <div>
+                    <h3>Prediction history <span class="note">(table predictions)</span></h3>
+                    <table id="history-table"></table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 4: new customer -> database -> model -> database -->
+        <section id="new" class="panel">
+            <p>The new customer is saved to the database, read back through the feature view,
+                scored by the model, and the prediction is saved to the <code>predictions</code> table.</p>
+            <form id="new-customer-form" class="grid-form">
+                <label>Gender <select name="gender">
+                        <option>Female</option>
+                        <option>Male</option>
+                    </select></label>
+                <label>Senior citizen <select name="senior_citizen">
+                        <option value="false">No</option>
+                        <option value="true">Yes</option>
+                    </select></label>
+                <label>Partner <select name="partner">
+                        <option value="false">No</option>
+                        <option value="true">Yes</option>
+                    </select></label>
+                <label>Dependents <select name="dependents">
+                        <option value="false">No</option>
+                        <option value="true">Yes</option>
+                    </select></label>
+                <label>Tenure (months) <input type="number" name="tenure_months" value="2" min="0" max="100"></label>
+                <label>Contract <select name="contract_type" id="contract-select"></select></label>
+                <label>Payment method <select name="payment_method" id="payment-select"></select></label>
+                <label>Paperless billing <select name="paperless_billing">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select></label>
+                <label>Monthly charges <input type="number" name="monthly_charges" value="85" min="0" max="200"
+                        step="0.01"></label>
+                <label>Phone service <select name="phone_service">
+                        <option value="true">Yes</option>
+                        <option value="false">No</option>
+                    </select></label>
+                <label>Multiple lines <select name="multiple_lines">
+                        <option>No</option>
+                        <option>Yes</option>
+                        <option>No phone service</option>
+                    </select></label>
+                <label>Internet service <select name="internet_service">
+                        <option>Fiber optic</option>
+                        <option>DSL</option>
+                        <option>No</option>
+                    </select></label>
+                <label>Online security <select name="online_security">
+                        <option>No</option>
+                        <option>Yes</option>
+                        <option>No internet service</option>
+                    </select></label>
+                <label>Online backup <select name="online_backup">
+                        <option>No</option>
+                        <option>Yes</option>
+                        <option>No internet service</option>
+                    </select></label>
+                <label>Device protection <select name="device_protection">
+                        <option>No</option>
+                        <option>Yes</option>
+                        <option>No internet service</option>
+                    </select></label>
+                <label>Tech support <select name="tech_support">
+                        <option>No</option>
+                        <option>Yes</option>
+                        <option>No internet service</option>
+                    </select></label>
+                <label>Streaming TV <select name="streaming_tv">
+                        <option>No</option>
+                        <option>Yes</option>
+                        <option>No internet service</option>
+                    </select></label>
+                <label>Streaming movies <select name="streaming_movies">
+                        <option>No</option>
+                        <option>Yes</option>
+                        <option>No internet service</option>
+                    </select></label>
+                <button type="submit" class="wide">Save customer and predict</button>
+            </form>
+            <div id="new-result" class="result"></div>
+        </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>
