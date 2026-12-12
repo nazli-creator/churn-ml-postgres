@@ -7,36 +7,31 @@ This project predicts which telecom customers are likely to leave (churn). It in
 2. The training script reads the data **directly from PostgreSQL with SQL**. The CSV is never used during training.
 3. The data is preprocessed (cleaning, normalization, one-hot encoding), and Logistic Regression and Random Forest are trained and tested.
 4. Metrics are written to the `model_runs` table, and one prediction per customer is written to the `predictions` table.
-5. A Streamlit web app reads the results from the database and can score **new** customers, saving their predictions back to the database.
+5. A **FastAPI** REST API serves the results to an **HTML/CSS/JavaScript** web page, which can also score **new** customers and save their predictions back to the database.
 
 **Course:** Database Management Systems · **Student:** Nazlı Mutlu (230408018)
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    CSV[(Kaggle CSV<br/>one-time import)] -->|load_data.py| DB
-    subgraph Docker
-        DB[(PostgreSQL 16<br/>customers, accounts, services,<br/>churn_labels, model_runs, predictions)]
-    end
-    DB -->|SELECT FROM v_customer_features| TR[train.py<br/>preprocessing + LR / RF]
-    TR -->|INSERT model_runs, predictions| DB
-    TR -->|best_model.joblib| M[(Model file)]
-    UI[Streamlit app<br/>app.py] -->|SQL queries| DB
-    UI -->|INSERT new customer + prediction| DB
-    M --> UI
-    User((Browser)) -->|HTTP :8501| UI
-```
+![System architecture](docs/architecture.png)
 
-All components run on a **single machine**. PostgreSQL runs in Docker, and Python connects to it
-over TCP on port 5432 with SQLAlchemy and psycopg2. The browser connects to Streamlit over HTTP on port 8501.
+| Component | Technology | Role |
+|---|---|---|
+| Database | PostgreSQL 16 in Docker | Stores customers, model runs and predictions |
+| Data import | `load_data.py` (pandas, SQLAlchemy) | Loads the CSV into the normalized tables once |
+| Training | `train.py` (scikit-learn) | Reads features with SQL, trains and tests models, writes results back |
+| API | `api.py` (FastAPI, Uvicorn) | REST endpoints that read results and score new customers |
+| Frontend | `frontend/` (HTML, CSS, JavaScript) | Web page that calls the API with `fetch()` |
+
+All components run on a **single machine**. Python connects to PostgreSQL over TCP on port 5432 with
+SQLAlchemy and psycopg2. The browser talks to the API over HTTP on port 8000 and exchanges JSON.
 
 ## Project structure
 
 ```
 churn-ml-postgres/
 ├── docker-compose.yml          # PostgreSQL 16 container
-├── requirements.txt            # Python packages
+├── requirements.txt            # Python packages (pinned versions)
 ├── data/
 │   └── WA_Fn-UseC_-Telco-Customer-Churn.csv
 ├── sql/
@@ -47,8 +42,13 @@ churn-ml-postgres/
 │   ├── features.py             # feature list, SQL query, cleaning
 │   ├── train.py                # STEP 2: PostgreSQL -> model -> PostgreSQL
 │   ├── benchmark_structure.py  # STEP 3: relational vs flat vs JSONB
-│   └── app.py                  # STEP 4: Streamlit web app
+│   └── api.py                  # STEP 4: FastAPI REST API
+├── frontend/
+│   ├── index.html              # page structure
+│   ├── style.css               # page design
+│   └── app.js                  # calls the API and fills the page
 └── docs/
+    ├── architecture.png        # architecture diagram
     └── structure_benchmark.csv # benchmark results
 ```
 
@@ -82,17 +82,23 @@ python3 src/train.py
 # 7. Compare the three data structures
 python3 src/benchmark_structure.py
 
-# 8. Start the web app, then open http://localhost:8501
-streamlit run src/app.py
+# 8. Start the API and the web page, then open http://localhost:8000
+python3 src/api.py
 ```
 
-Useful commands:
+The interactive API documentation is available at http://localhost:8000/docs.
 
-```bash
-docker exec -it churn_db psql -U churn -d churndb -c "\dt"                      # list tables
-docker exec -it churn_db psql -U churn -d churndb -c "SELECT * FROM model_runs;" # model results
-docker compose down -v                                                           # stop and delete all data
-```
+## API endpoints
+
+| Method | Endpoint | Returns |
+|---|---|---|
+| GET | `/` | The HTML web page |
+| GET | `/api/model-runs` | All training runs from `model_runs` |
+| GET | `/api/risk-summary` | Number of customers per risk level |
+| GET | `/api/predictions?risk=HIGH` | Customers with the given risk level |
+| GET | `/api/customers/{id}` | One customer's data and prediction history |
+| GET | `/api/options` | Contract types and payment methods for the form |
+| POST | `/api/customers` | Saves a new customer, scores it and saves the prediction |
 
 ## Database design
 
@@ -108,19 +114,18 @@ docker compose down -v                                                          
 | `v_customer_features` | View that joins six tables into one row per customer | Read by the model |
 
 The schema is in third normal form. Foreign keys, CHECK constraints and `UNIQUE(run_id, customer_id)`
-protect the data, and indexes on `predictions` speed up the web app's queries.
+protect the data, and indexes on `predictions` speed up the API's queries.
 
 ## Results
 
 80/20 stratified train/test split (5,634 training and 1,409 test customers), `random_state=42`.
 
-| Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Training time |
-|---|---|---|---|---|---|---|
-| Logistic Regression | 0.742 | 0.509 | 0.800 | 0.622 | 0.839 | 51 ms |
-| **Random Forest (best)** | **0.754** | **0.525** | 0.770 | **0.624** | 0.838 | 409 ms |
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| Logistic Regression | 0.742 | 0.509 | 0.800 | 0.622 | 0.839 |
+| **Random Forest (best)** | **0.754** | **0.525** | 0.770 | **0.624** | 0.838 |
 
-The Random Forest found 288 of the 374 customers who churned in the test set. Its predictions put
-3,774 customers at LOW, 1,672 at MEDIUM and 1,597 at HIGH risk.
+The Random Forest found 288 of the 374 customers who churned in the test set.
 
 ### Impact of the data structure
 
